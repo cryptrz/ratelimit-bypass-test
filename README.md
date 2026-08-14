@@ -1,3 +1,24 @@
+# Description
+
+Generic test for IP-based rate-limit / brute-force-throttle bypass via
+spoofed client-IP headers (X-Forwarded-For / X-Real-IP). This works against
+ANY target that throttles by client IP and trusts a client-supplied
+forwarding header (over-broad reverse-proxy / trusted_proxies config):
+WAFs, API gateways, login limiters, custom apps, etc.
+
+It fires N failed auth attempts, rotating the spoofed source IP each request.
+If throttling is bound to the *real* client IP, the delay climbs and/or the
+status changes regardless of the spoofed header. If it stays flat, each
+spoofed IP is treated as a fresh client -> throttling is bypassable.
+
+The defaults (login path, field names) are set for a Nextcloud form login,
+but every one of them is a prompt -- change them for any other target:
+  - WordPress : path /wp-login.php,        fields log / pwd
+  - JSON API  : see the note near the curl call to switch to a JSON body
+  - other app : whatever its login endpoint and field names are
+
+**AUTHORIZED USE ONLY: run this only against systems you own or have explicit written permission to test.**
+
 # Usage
 
 ```bash
@@ -60,23 +81,4 @@ TRY   SPOOFED-IP       CODE   TIME(s)
     confirm throttling engages, then compare against this rotating run.
 ```
 
-# Description
 
-Generic test for IP-based rate-limit / brute-force-throttle bypass via
-spoofed client-IP headers (X-Forwarded-For / X-Real-IP). This works against
-ANY target that throttles by client IP and trusts a client-supplied
-forwarding header (over-broad reverse-proxy / trusted_proxies config):
-WAFs, API gateways, login limiters, custom apps, etc.
-
-It fires N failed auth attempts, rotating the spoofed source IP each request.
-If throttling is bound to the *real* client IP, the delay climbs and/or the
-status changes regardless of the spoofed header. If it stays flat, each
-spoofed IP is treated as a fresh client -> throttling is bypassable.
-
-The defaults (login path, field names) are set for a Nextcloud form login,
-but every one of them is a prompt -- change them for any other target:
-  - WordPress : path /wp-login.php,        fields log / pwd
-  - JSON API  : see the note near the curl call to switch to a JSON body
-  - other app : whatever its login endpoint and field names are
-
-**AUTHORIZED USE ONLY: run this only against systems you own or have explicit written permission to test.**
